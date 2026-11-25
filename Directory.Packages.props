@@ -1,0 +1,21 @@
+<Project>
+  <ItemGroup>
+    <!-- Runtime -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="9.0.23" />
+    <!-- Logging abstraction for Core services; no implementation, no framework dependency -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.23" />
+    <!-- Newest Scalar release that still targets net9.0 (research R4) -->
+    <PackageVersion Include="Scalar.AspNetCore" Version="2.21.0" />
+    <!-- Tests -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

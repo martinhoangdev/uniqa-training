@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/TestResults/
+.git/
+.config/
+tests/
+deploy/
+*.md
+Dockerfile
+docker-compose.yml
+.dockerignore

@@ -1,0 +1,53 @@
+# Local demo environment. All passwords are fictional and for local use only.
+name: users-api
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64 # no arm64 image; runs under emulation on Apple Silicon
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Local_Sql_Passw0rd-demo-only
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: keycloak-admin-demo-only
+      # Browser and API must agree on the token issuer: tokens carry the public URL,
+      # while the API container fetches keys through the internal host name.
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./deploy/keycloak:/opt/keycloak/data/import:ro
+
+  api:
+    build: .
+    # On Apple M4 the native arm64 SDK crashes with "Illegal instruction" during restore
+    # inside Docker; the amd64 image under Rosetta works. No effect on amd64 hosts and CI.
+    platform: linux/amd64
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Users: Server=sqlserver,1433;Database=UsersApi;User Id=sa;Password=Local_Sql_Passw0rd-demo-only;TrustServerCertificate=True
+      Auth__Authority: http://localhost:8081/realms/users-api
+      Auth__MetadataAddress: http://keycloak:8080/realms/users-api/.well-known/openid-configuration
+      Auth__ValidIssuer: http://localhost:8081/realms/users-api
+      Auth__RequireHttpsMetadata: "false"
+    ports:
+      - "8080:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
