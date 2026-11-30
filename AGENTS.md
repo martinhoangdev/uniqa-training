@@ -14,6 +14,11 @@
 ## Testy
 - xUnit v3 a Shouldly. Názov testu je veta: Duplicate_email_returns_409.
 - Existujúce testy nemeň. Ak zadanie odporuje existujúcemu testu, zastav sa a opýtaj sa.
+- Najprv padajúci test, potom kód. Unit aj integračné testy bežia lokálne bez Dockera.
+
+## Spec a plán
+- Spec a plán úlohy sú v specs/ (pravidlá v specs/README.md). Spec je zdroj pravdy.
+- Keď kód alebo zadanie odporuje spec, zastav sa a opýtaj sa. Spec nemeň bez súhlasu.
 
 ## Čo nerobiť
 - Pri nejednoznačnom zadaní nehádaj: napíš svoj výklad a opýtaj sa pred implementáciou.
