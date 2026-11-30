@@ -21,7 +21,18 @@ public sealed class CreateUserRequest
 
     public UserRole? Role { get; init; }
 
-    public CreateUserCommand ToCommand(string? callerId) => new(Email, Name, Role, callerId);
+    public string? JobRole { get; init; }
+
+    public CreateUserCommand ToCommand(string? callerId) => new(Email, Name, Role, callerId, JobRole);
+}
+
+/// <summary>Body of PUT /v1/users/{id}/job-role.</summary>
+public sealed class UpdateJobRoleRequest
+{
+    [Required]
+    public string? JobRole { get; init; }
+
+    public UpdateJobRoleCommand ToCommand(int id) => new(id, JobRole);
 }
 
 /// <summary>Body of PUT /v1/users/{id}. The role cannot be changed here.</summary>

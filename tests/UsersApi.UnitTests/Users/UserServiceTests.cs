@@ -11,11 +11,12 @@ public sealed class UserServiceTests
     private static readonly DateTimeOffset Now = new(2026, 11, 19, 12, 0, 0, TimeSpan.Zero);
 
     private readonly FakeUserRepository _repository = new();
+    private readonly FakeGroupRepository _groups = new();
     private readonly UserService _service;
 
     public UserServiceTests()
     {
-        _service = new UserService(_repository, new FixedTimeProvider(Now), NullLogger<UserService>.Instance);
+        _service = new UserService(_repository, _groups, new FixedTimeProvider(Now), NullLogger<UserService>.Instance);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -37,6 +38,26 @@ public sealed class UserServiceTests
 
         result.Value!.Role.ShouldBe(UserRole.User);
         result.Value.CreatedAt.ShouldBe(Now);
+        result.Value.JobRole.ShouldBe("tester");
+    }
+
+    [Fact]
+    public async Task Create_normalizes_an_explicit_job_role()
+    {
+        var result = await _service.CreateAsync(
+            new CreateUserCommand("eva@example.test", "Eva", null, "admin-1", "  Developer "),
+            Ct);
+
+        result.Value!.JobRole.ShouldBe("developer");
+    }
+
+    [Fact]
+    public async Task Update_job_role_rejects_an_empty_value()
+    {
+        var result = await _service.UpdateJobRoleAsync(new UpdateJobRoleCommand(7, " "), Ct);
+
+        result.Status.ShouldBe(ResultStatus.Invalid);
+        result.Errors.Keys.ShouldContain("jobRole");
     }
 
     [Fact]

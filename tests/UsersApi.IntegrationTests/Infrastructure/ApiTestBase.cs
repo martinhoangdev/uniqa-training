@@ -19,7 +19,11 @@ public abstract class ApiTestBase(DatabaseFixture database) : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _factory = await database.GetFactoryAsync(GetType());
-        await WithDbAsync(db => db.Users.ExecuteDeleteAsync(Ct));
+        await WithDbAsync(async db =>
+        {
+            await db.Groups.ExecuteDeleteAsync(Ct);
+            await db.Users.ExecuteDeleteAsync(Ct);
+        });
     }
 
     public ValueTask DisposeAsync()

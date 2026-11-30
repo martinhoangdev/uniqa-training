@@ -48,6 +48,18 @@ internal sealed class FakeUserRepository : IUserRepository
         return Task.FromResult(Result.Success(user));
     }
 
+    public Task<Result<User>> UpdateJobRoleAsync(int id, string jobRole, CancellationToken cancellationToken)
+    {
+        var user = _users.FirstOrDefault(u => u.Id == id);
+        if (user is null)
+        {
+            return Task.FromResult(Result.NotFound().As<User>());
+        }
+
+        user.JobRole = jobRole;
+        return Task.FromResult(Result.Success(user));
+    }
+
     public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
         Task.FromResult(_users.RemoveAll(u => u.Id == id) > 0);
 }

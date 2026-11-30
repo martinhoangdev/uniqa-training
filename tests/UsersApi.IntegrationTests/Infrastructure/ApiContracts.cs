@@ -4,9 +4,13 @@ using System.Text.Json;
 namespace UsersApi.IntegrationTests.Infrastructure;
 
 /// <summary>Response shapes as the client sees them (contracts/openapi-v1.yaml).</summary>
-public sealed record UserDto(int Id, string Email, string Name, string Role, DateTimeOffset CreatedAt);
+public sealed record UserDto(int Id, string Email, string Name, string Role, DateTimeOffset CreatedAt, string JobRole = "tester");
 
 public sealed record UserPageDto(IReadOnlyList<UserDto> Items, int Page, int PageSize, int TotalCount);
+
+public sealed record GroupDto(int Id, string Name, string JobRole);
+
+public sealed record GroupPageDto(IReadOnlyList<GroupDto> Items, int Page, int PageSize, int TotalCount);
 
 public static class ProblemDetailsReader
 {
