@@ -85,12 +85,12 @@ public sealed class UlohaADostupnostEmailuTests(DatabaseFixture database) : ApiT
     [Fact]
     public async Task Unknown_excluded_user_returns_404()
     {
+        // A missing route also returns 404 with problem details, so first prove the endpoint exists.
+        (await AdminClient().GetAsync(Url("anna@example.test"), Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
         var response = await AdminClient().GetAsync(Url("anna@example.test", excludeId: 999999), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-
-        // A missing route also returns 404, but without a body. The service answers with problem details.
-        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
     }
 
     private static Uri Url(string email, int? excludeId = null) =>
