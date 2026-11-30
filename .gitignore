@@ -4,3 +4,6 @@ obj/
 .vs/
 TestResults/
 .DS_Store
+*.db
+*.db-shm
+*.db-wal

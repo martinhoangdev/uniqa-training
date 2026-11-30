@@ -7,7 +7,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests.Users;
 
 /// <summary>A reader opens the detail of a single user.</summary>
-public sealed class GetUserTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class GetUserTests(DatabaseFixture database) : ApiTestBase(database)
 {
     [Fact]
     public async Task Existing_id_returns_all_user_fields()

@@ -6,7 +6,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests.Users;
 
 /// <summary>A reader lists users page by page.</summary>
-public sealed class ListUsersTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class ListUsersTests(DatabaseFixture database) : ApiTestBase(database)
 {
     [Fact]
     public async Task Without_paging_returns_first_20_users_ordered_by_id_with_total_count()

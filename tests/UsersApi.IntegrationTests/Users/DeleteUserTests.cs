@@ -7,7 +7,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests.Users;
 
 /// <summary>An administrator deletes users.</summary>
-public sealed class DeleteUserTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class DeleteUserTests(DatabaseFixture database) : ApiTestBase(database)
 {
     [Fact]
     public async Task Delete_returns_204_and_user_is_gone_from_detail_and_list()

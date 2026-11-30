@@ -6,7 +6,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests.Auth;
 
 /// <summary>Readers only read, admins also write, unknown roles get nothing.</summary>
-public sealed class AuthorizationTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class AuthorizationTests(DatabaseFixture database) : ApiTestBase(database)
 {
     [Theory]
     [MemberData(nameof(Endpoints.WriteData), MemberType = typeof(Endpoints))]

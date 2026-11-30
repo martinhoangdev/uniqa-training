@@ -8,7 +8,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests.Users;
 
 /// <summary>An administrator creates users.</summary>
-public sealed class CreateUserTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class CreateUserTests(DatabaseFixture database) : ApiTestBase(database)
 {
     [Fact]
     public async Task Valid_create_returns_201_with_location_and_default_role_user()

@@ -7,7 +7,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests;
 
 /// <summary>Anonymous health check of the service and its database.</summary>
-public sealed class HealthTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class HealthTests(DatabaseFixture database) : ApiTestBase(database)
 {
     [Fact]
     public async Task Healthy_service_and_database_return_200_without_token()
@@ -23,8 +23,9 @@ public sealed class HealthTests(SqlServerFixture sqlServer) : ApiTestBase(sqlSer
     [Fact]
     public async Task Unreachable_database_returns_503_naming_the_database()
     {
-        await using var factory = new ApiFactory(
-            "Server=127.0.0.1,1;Database=Unreachable;User Id=sa;Password=none-demo-only;TrustServerCertificate=True;Connect Timeout=2");
+        // Read-only mode does not create a missing file, so the database cannot be opened.
+        var missingFile = Path.Combine(Path.GetTempPath(), $"usersapi-missing-{Guid.NewGuid():N}.db");
+        await using var factory = new ApiFactory($"Data Source={missingFile};Mode=ReadOnly");
 
         var response = await factory.CreateClient().GetAsync(new Uri("/health", UriKind.Relative), Ct);
 

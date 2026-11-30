@@ -7,7 +7,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests;
 
 /// <summary>The API description and the interactive page are published when enabled.</summary>
-public sealed class OpenApiTests(SqlServerFixture sqlServer)
+public sealed class OpenApiTests(DatabaseFixture database)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -51,6 +51,6 @@ public sealed class OpenApiTests(SqlServerFixture sqlServer)
     }
 
     private ApiFactory CreateFactory(bool exposeDocs) =>
-        new(sqlServer.ConnectionStringFor("OpenApiTests_unused"),
+        new(database.ConnectionStringFor("OpenApiTests_unused"),
             new Dictionary<string, string?> { ["Api:ExposeDocs"] = exposeDocs ? "true" : "false" });
 }

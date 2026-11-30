@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using UsersApi.Core.Common;
 using UsersApi.Core.Users;
@@ -8,9 +8,8 @@ namespace UsersApi.Infrastructure.Users;
 
 internal sealed class UserRepository(AppDbContext db) : IUserRepository
 {
-    // SQL Server error numbers for a duplicate key in a unique index or constraint.
-    private const int DuplicateKeyInUniqueIndex = 2601;
-    private const int DuplicateKeyInUniqueConstraint = 2627;
+    // SQLite extended error code SQLITE_CONSTRAINT_UNIQUE: a duplicate value in a unique index.
+    private const int UniqueConstraintFailed = 2067;
 
     public Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
         db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
@@ -60,9 +59,9 @@ internal sealed class UserRepository(AppDbContext db) : IUserRepository
             await db.SaveChangesAsync(cancellationToken);
             return Result.Success(user);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException
         {
-            Number: DuplicateKeyInUniqueIndex or DuplicateKeyInUniqueConstraint,
+            SqliteExtendedErrorCode: UniqueConstraintFailed,
         })
         {
             // A concurrent request took the email between the check in the service and the save.

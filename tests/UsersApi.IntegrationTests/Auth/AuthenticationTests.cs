@@ -5,7 +5,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests.Auth;
 
 /// <summary>Every user endpoint rejects callers without a valid token with 401.</summary>
-public sealed class AuthenticationTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class AuthenticationTests(DatabaseFixture database) : ApiTestBase(database)
 {
     public static TheoryData<string, string> InvalidTokenCases()
     {

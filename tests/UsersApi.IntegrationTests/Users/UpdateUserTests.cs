@@ -7,7 +7,7 @@ using UsersApi.IntegrationTests.Infrastructure;
 namespace UsersApi.IntegrationTests.Users;
 
 /// <summary>An administrator updates name and email.</summary>
-public sealed class UpdateUserTests(SqlServerFixture sqlServer) : ApiTestBase(sqlServer)
+public sealed class UpdateUserTests(DatabaseFixture database) : ApiTestBase(database)
 {
     [Fact]
     public async Task Valid_update_returns_200_and_stores_the_change()

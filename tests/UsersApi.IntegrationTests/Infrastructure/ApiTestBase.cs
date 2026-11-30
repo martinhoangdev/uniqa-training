@@ -8,7 +8,7 @@ namespace UsersApi.IntegrationTests.Infrastructure;
 /// <summary>
 /// Base for HTTP tests. Tests in one class share a database that is emptied before each test.
 /// </summary>
-public abstract class ApiTestBase(SqlServerFixture sqlServer) : IAsyncLifetime
+public abstract class ApiTestBase(DatabaseFixture database) : IAsyncLifetime
 {
     private ApiFactory? _factory;
 
@@ -18,7 +18,7 @@ public abstract class ApiTestBase(SqlServerFixture sqlServer) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _factory = await sqlServer.GetFactoryAsync(GetType());
+        _factory = await database.GetFactoryAsync(GetType());
         await WithDbAsync(db => db.Users.ExecuteDeleteAsync(Ct));
     }
 

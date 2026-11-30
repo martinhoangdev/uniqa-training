@@ -1,8 +1,8 @@
 namespace UsersApi.Api.Auth;
 
 /// <summary>
-/// Token validation settings. Provider agnostic: Keycloak locally, any OIDC provider
-/// (for example Microsoft Entra ID) elsewhere, without code changes.
+/// Token validation settings. Provider agnostic: tokens from dotnet user-jwts locally,
+/// any OIDC provider (for example Microsoft Entra ID or Keycloak) elsewhere, without code changes.
 /// </summary>
 public sealed class AuthOptions
 {
