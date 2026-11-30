@@ -1,6 +1,6 @@
 # Plán: Dostupnosť emailu
 
-Spec: `specs/dostupnost-emailu.md`
+Spec: `specs/001-dostupnost-emailu.md`
 
 - [x] 1. Endpoint vráti dostupnosť pre voľný a obsadený email vrátane normalizácie.
   - Kritériá: K1, K2

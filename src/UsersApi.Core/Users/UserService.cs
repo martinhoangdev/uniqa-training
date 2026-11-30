@@ -101,6 +101,31 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
         return result;
     }
 
+    /// <summary>
+    /// Tells whether nobody else uses the email. The user <paramref name="excludeId"/> is ignored,
+    /// so a form editing that user sees its own email as available.
+    /// </summary>
+    public async Task<Result<EmailAvailability>> CheckEmailAvailabilityAsync(
+        string? rawEmail,
+        int? excludeId,
+        CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+        var email = NormalizeEmail(rawEmail, errors);
+        if (errors.Count > 0)
+        {
+            return Result.Invalid(errors).As<EmailAvailability>();
+        }
+
+        if (excludeId is int id && await users.GetByIdAsync(id, cancellationToken) is null)
+        {
+            return NotFound(id).As<EmailAvailability>();
+        }
+
+        var taken = await users.EmailExistsAsync(email, excludeId, cancellationToken);
+        return Result.Success(new EmailAvailability(email, Available: !taken));
+    }
+
     public async Task<Result> DeleteAsync(int id, string? callerId, CancellationToken cancellationToken)
     {
         if (!await users.DeleteAsync(id, cancellationToken))
@@ -116,7 +141,6 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
     {
         var errors = new Dictionary<string, string[]>();
         var name = rawName?.Trim() ?? string.Empty;
-        var email = rawEmail?.Trim().ToLowerInvariant() ?? string.Empty;
 
         if (name.Length == 0)
         {
@@ -127,6 +151,15 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
             errors["name"] = [$"Name must be at most {NameMaxLength} characters."];
         }
 
+        var email = NormalizeEmail(rawEmail, errors);
+        return (name, email, errors);
+    }
+
+    /// <summary>Trims and lowercases the email. Adds an error under "email" when it is missing or invalid.</summary>
+    private static string NormalizeEmail(string? rawEmail, Dictionary<string, string[]> errors)
+    {
+        var email = rawEmail?.Trim().ToLowerInvariant() ?? string.Empty;
+
         if (email.Length == 0)
         {
             errors["email"] = ["Email is required."];
@@ -136,7 +169,7 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
             errors["email"] = ["Email is not a valid address."];
         }
 
-        return (name, email, errors);
+        return email;
     }
 
     private static bool IsValidEmail(string email) =>

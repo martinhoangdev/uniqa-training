@@ -35,6 +35,20 @@ public sealed class UsersController(UserService service) : ControllerBase
         return this.ToActionResult(result, user => Ok(UserResponse.From(user)));
     }
 
+    [HttpGet("email-availability")]
+    [Authorize(Policy = Policies.UsersWrite)]
+    [ProducesResponseType<EmailAvailabilityResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> EmailAvailability(
+        [FromQuery] string? email,
+        [FromQuery] int? excludeId,
+        CancellationToken cancellationToken)
+    {
+        var result = await service.CheckEmailAvailabilityAsync(email, excludeId, cancellationToken);
+        return this.ToActionResult(result, value => Ok(EmailAvailabilityResponse.From(value)));
+    }
+
     [HttpPost]
     [Authorize(Policy = Policies.UsersWrite)]
     [ProducesResponseType<UserResponse>(StatusCodes.Status201Created)]

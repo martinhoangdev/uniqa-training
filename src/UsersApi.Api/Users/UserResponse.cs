@@ -22,3 +22,13 @@ public sealed record UserPageResponse(IReadOnlyList<UserResponse> Items, int Pag
         return new(page.Items.Select(UserResponse.From).ToList(), page.Page, page.PageSize, page.TotalCount);
     }
 }
+
+/// <summary>Answer of GET /v1/users/email-availability.</summary>
+public sealed record EmailAvailabilityResponse(string Email, bool Available)
+{
+    public static EmailAvailabilityResponse From(EmailAvailability availability)
+    {
+        ArgumentNullException.ThrowIfNull(availability);
+        return new(availability.Email, availability.Available);
+    }
+}
