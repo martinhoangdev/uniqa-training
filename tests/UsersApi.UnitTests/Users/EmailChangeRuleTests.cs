@@ -54,6 +54,20 @@ public sealed class EmailChangeRuleTests
         eva.Name.ShouldBe("Eva Renamed");
     }
 
+    [Theory]
+    [InlineData("EVA@Example.test")]
+    [InlineData(" eva@example.test ")]
+    public async Task Same_email_in_other_form_is_not_a_change(string sameEmail)
+    {
+        // Bug report from support: the form sends the email as typed at registration.
+        var eva = Registered(TimeSpan.FromHours(1));
+
+        var result = await _service.UpdateAsync(new UpdateUserCommand(eva.Id, sameEmail, "Eva Renamed", null), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        eva.Name.ShouldBe("Eva Renamed");
+    }
+
     private User Registered(TimeSpan ago)
     {
         var user = _repository.Add("eva@example.test", "Eva");
