@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using UsersApi.Core.Groups;
 using UsersApi.Core.Users;
 
 namespace UsersApi.Infrastructure.Data;
@@ -8,8 +7,6 @@ namespace UsersApi.Infrastructure.Data;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
-
-    public DbSet<Group> Groups => Set<Group>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

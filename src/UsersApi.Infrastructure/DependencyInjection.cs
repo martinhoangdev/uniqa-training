@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using UsersApi.Core.Groups;
 using UsersApi.Core.Users;
 using UsersApi.Infrastructure.Data;
 using UsersApi.Infrastructure.Users;
@@ -27,7 +26,6 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IGroupRepository, GroupRepository>();
 
         return services;
     }

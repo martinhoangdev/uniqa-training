@@ -12,8 +12,6 @@ public class User
 
     public UserRole Role { get; set; } = UserRole.User;
 
-    public string JobRole { get; set; } = "tester";
-
     /// <summary>Set once on creation.</summary>
     public DateTimeOffset CreatedAt { get; set; }
 }
