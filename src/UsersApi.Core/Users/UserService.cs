@@ -12,6 +12,9 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
     public const int NameMaxLength = 100;
     public const int EmailMaxLength = 254;
 
+    /// <summary>How long after registration the email cannot be changed.</summary>
+    public static readonly TimeSpan EmailChangeDelay = TimeSpan.FromHours(24);
+
     public async Task<Result<User>> GetAsync(int id, CancellationToken cancellationToken)
     {
         var user = await users.GetByIdAsync(id, cancellationToken);
@@ -82,9 +85,15 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
             return Result.Invalid(errors).As<User>();
         }
 
-        if (await users.GetByIdAsync(command.Id, cancellationToken) is null)
+        var existing = await users.GetByIdAsync(command.Id, cancellationToken);
+        if (existing is null)
         {
             return NotFound(command.Id).As<User>();
+        }
+
+        if (command.Email != existing.Email && timeProvider.GetUtcNow() < existing.CreatedAt + EmailChangeDelay)
+        {
+            return Result.Invalid("email", "Email can be changed at the earliest 24 hours after registration.").As<User>();
         }
 
         if (await users.EmailExistsAsync(email, command.Id, cancellationToken))
