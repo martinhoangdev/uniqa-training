@@ -25,6 +25,9 @@ internal sealed class FakeUserRepository : IUserRepository
         Task.FromResult(new PagedResult<User>(
             _users.OrderBy(u => u.Id).Skip((page - 1) * pageSize).Take(pageSize).ToList(), page, pageSize, _users.Count));
 
+    public Task<IReadOnlyList<User>> ListForExportAsync(int maxCount, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<User>>(_users.OrderBy(u => u.Id).Take(maxCount).ToList());
+
     public Task<bool> EmailExistsAsync(string email, int? excludeId, CancellationToken cancellationToken) =>
         Task.FromResult(_users.Any(u => u.Email == email && u.Id != excludeId));
 

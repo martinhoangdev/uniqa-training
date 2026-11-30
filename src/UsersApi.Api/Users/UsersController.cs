@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UsersApi.Api.Auth;
@@ -24,6 +25,17 @@ public sealed class UsersController(UserService service) : ControllerBase
     {
         var result = await service.ListAsync(page, pageSize, cancellationToken);
         return this.ToActionResult(result, value => Ok(UserPageResponse.From(value)));
+    }
+
+    [HttpGet("export")]
+    [Authorize(Policy = Policies.UsersWrite)]
+    [ProducesResponseType<string>(StatusCodes.Status200OK, "text/csv")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<IActionResult> Export(CancellationToken cancellationToken)
+    {
+        var result = await service.ExportAsync(cancellationToken);
+        return this.ToActionResult(result, users =>
+            File(Encoding.UTF8.GetBytes(UsersCsv.Write(users)), "text/csv", "users.csv"));
     }
 
     [HttpGet("{id:int}", Name = nameof(GetById))]

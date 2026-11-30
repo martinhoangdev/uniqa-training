@@ -27,6 +27,13 @@ internal sealed class UserRepository(AppDbContext db) : IUserRepository
         return new PagedResult<User>(items, page, pageSize, totalCount);
     }
 
+    public async Task<IReadOnlyList<User>> ListForExportAsync(int maxCount, CancellationToken cancellationToken) =>
+        await db.Users
+            .AsNoTracking()
+            .OrderBy(u => u.Id)
+            .Take(maxCount)
+            .ToListAsync(cancellationToken);
+
     public Task<bool> EmailExistsAsync(string email, int? excludeId, CancellationToken cancellationToken) =>
         db.Users.AnyAsync(u => u.Email == email && (excludeId == null || u.Id != excludeId), cancellationToken);
 

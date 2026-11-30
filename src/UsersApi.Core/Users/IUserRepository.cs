@@ -10,6 +10,9 @@ public interface IUserRepository
     /// <summary>Returns users ordered by id.</summary>
     Task<PagedResult<User>> ListAsync(int page, int pageSize, CancellationToken cancellationToken);
 
+    /// <summary>Returns at most <paramref name="maxCount"/> users ordered by id, for the CSV export.</summary>
+    Task<IReadOnlyList<User>> ListForExportAsync(int maxCount, CancellationToken cancellationToken);
+
     /// <summary>True when another user (not <paramref name="excludeId"/>) already has the email.</summary>
     Task<bool> EmailExistsAsync(string email, int? excludeId, CancellationToken cancellationToken);
 

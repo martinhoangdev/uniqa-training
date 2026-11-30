@@ -1,6 +1,6 @@
 # Plán: Export používateľov do CSV
 
-Spec: `specs/export-csv.md`
+Spec: `specs/001-export-csv.md`
 
 - [x] 1. GET /v1/users/export vráti CSV s hlavičkou a stĺpcom id.
   - Kritériá: K1, K2

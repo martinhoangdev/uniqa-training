@@ -11,6 +11,7 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
     public const int MaxPageSize = 100;
     public const int NameMaxLength = 100;
     public const int EmailMaxLength = 254;
+    public const int MaxExportRows = 50_000;
 
     public async Task<Result<User>> GetAsync(int id, CancellationToken cancellationToken)
     {
@@ -37,6 +38,20 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
         }
 
         return Result.Success(await users.ListAsync(page, pageSize, cancellationToken));
+    }
+
+    /// <summary>Users for the CSV export. More than <see cref="MaxExportRows"/> users is an error, not a cut list.</summary>
+    public async Task<Result<IReadOnlyList<User>>> ExportAsync(CancellationToken cancellationToken)
+    {
+        // One row more than the limit tells that the limit is exceeded, without counting the whole table.
+        var rows = await users.ListForExportAsync(MaxExportRows + 1, cancellationToken);
+        if (rows.Count > MaxExportRows)
+        {
+            return Result.Invalid("export", $"Export is limited to {MaxExportRows} users. Contact support for a full export.")
+                .As<IReadOnlyList<User>>();
+        }
+
+        return Result.Success(rows);
     }
 
     public async Task<Result<User>> CreateAsync(CreateUserCommand command, CancellationToken cancellationToken)
