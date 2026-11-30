@@ -91,7 +91,7 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
             return NotFound(command.Id).As<User>();
         }
 
-        if (command.Email != existing.Email && timeProvider.GetUtcNow() < existing.CreatedAt + EmailChangeDelay)
+        if (email != existing.Email && timeProvider.GetUtcNow() < existing.CreatedAt + EmailChangeDelay)
         {
             return Result.Invalid("email", "Email can be changed at the earliest 24 hours after registration.").As<User>();
         }
