@@ -22,3 +22,13 @@ public sealed record UserPageResponse(IReadOnlyList<UserResponse> Items, int Pag
         return new(page.Items.Select(UserResponse.From).ToList(), page.Page, page.PageSize, page.TotalCount);
     }
 }
+
+/// <summary>Users created by POST /v1/users/batch, in the order of the request.</summary>
+public sealed record UserBatchResponse(IReadOnlyList<UserResponse> Items)
+{
+    public static UserBatchResponse From(IReadOnlyList<User> users)
+    {
+        ArgumentNullException.ThrowIfNull(users);
+        return new(users.Select(UserResponse.From).ToList());
+    }
+}

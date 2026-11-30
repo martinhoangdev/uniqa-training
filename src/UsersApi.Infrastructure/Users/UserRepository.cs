@@ -36,6 +36,33 @@ internal sealed class UserRepository(AppDbContext db) : IUserRepository
         return await SaveAsync(user, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<string>> FindExistingEmailsAsync(
+        IReadOnlyCollection<string> emails,
+        CancellationToken cancellationToken) =>
+        await db.Users
+            .Where(u => emails.Contains(u.Email))
+            .Select(u => u.Email)
+            .ToListAsync(cancellationToken);
+
+    public async Task<Result<IReadOnlyList<User>>> AddRangeAsync(IReadOnlyList<User> users, CancellationToken cancellationToken)
+    {
+        // One SaveChanges is one transaction: either all users are stored or none.
+        db.Users.AddRange(users);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return Result.Success(users);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException
+        {
+            SqliteExtendedErrorCode: UniqueConstraintFailed,
+        })
+        {
+            db.ChangeTracker.Clear();
+            return Result.Conflict("An email in the batch was taken by another request.").As<IReadOnlyList<User>>();
+        }
+    }
+
     public async Task<Result<User>> UpdateAsync(int id, string name, string email, CancellationToken cancellationToken)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken);

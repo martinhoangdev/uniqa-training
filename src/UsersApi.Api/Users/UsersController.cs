@@ -48,6 +48,19 @@ public sealed class UsersController(UserService service) : ControllerBase
             CreatedAtAction(nameof(GetById), new { id = user.Id }, UserResponse.From(user)));
     }
 
+    [HttpPost("batch")]
+    [Authorize(Policy = Policies.UsersWrite)]
+    [ProducesResponseType<UserBatchResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CreateBatch(CreateUsersBatchRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var result = await service.CreateBatchAsync(request.ToCommands(CallerId), CallerId, cancellationToken);
+        return this.ToActionResult(result, users =>
+            StatusCode(StatusCodes.Status201Created, UserBatchResponse.From(users)));
+    }
+
     [HttpPut("{id:int}")]
     [Authorize(Policy = Policies.UsersWrite)]
     [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]

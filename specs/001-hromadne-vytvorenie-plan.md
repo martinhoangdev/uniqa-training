@@ -1,6 +1,6 @@
 # Plán: Hromadné vytvorenie používateľov
 
-Spec: `specs/hromadne-vytvorenie.md`
+Spec: `specs/001-hromadne-vytvorenie.md`
 
 - [x] 1. Platná dávka sa uloží naraz a vráti používateľov v poradí z requestu.
   - Kritériá: K1

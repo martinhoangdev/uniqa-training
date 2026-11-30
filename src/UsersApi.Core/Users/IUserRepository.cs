@@ -16,6 +16,12 @@ public interface IUserRepository
     /// <summary>Stores a new user. Returns Conflict when the email is taken concurrently.</summary>
     Task<Result<User>> AddAsync(User user, CancellationToken cancellationToken);
 
+    /// <summary>Returns those of <paramref name="emails"/> that some user already has. One query.</summary>
+    Task<IReadOnlyList<string>> FindExistingEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken cancellationToken);
+
+    /// <summary>Stores all users in one transaction. Returns Conflict when an email is taken concurrently.</summary>
+    Task<Result<IReadOnlyList<User>>> AddRangeAsync(IReadOnlyList<User> users, CancellationToken cancellationToken);
+
     /// <summary>Updates name and email. Returns NotFound or Conflict.</summary>
     Task<Result<User>> UpdateAsync(int id, string name, string email, CancellationToken cancellationToken);
 

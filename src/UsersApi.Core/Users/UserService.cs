@@ -11,6 +11,7 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
     public const int MaxPageSize = 100;
     public const int NameMaxLength = 100;
     public const int EmailMaxLength = 254;
+    public const int MaxBatchSize = 100;
 
     public async Task<Result<User>> GetAsync(int id, CancellationToken cancellationToken)
     {
@@ -67,6 +68,63 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
         if (result.IsSuccess)
         {
             LogUserCreated(logger, result.Value!.Id, result.Value.Role, command.CallerId);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Creates all users or none. Validation errors are reported for every item at once,
+    /// keyed by its index: users[2].email.
+    /// </summary>
+    public async Task<Result<IReadOnlyList<User>>> CreateBatchAsync(
+        IReadOnlyList<CreateUserCommand> commands,
+        string? callerId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(commands);
+
+        if (commands.Count is 0 or > MaxBatchSize)
+        {
+            return Result.Invalid("users", $"A batch must have 1 to {MaxBatchSize} users.").As<IReadOnlyList<User>>();
+        }
+
+        var errors = new Dictionary<string, string[]>();
+        var newUsers = new List<User>(commands.Count);
+        var seenEmails = new HashSet<string>(StringComparer.Ordinal);
+        var now = timeProvider.GetUtcNow();
+
+        for (var i = 0; i < commands.Count; i++)
+        {
+            var (name, email, itemErrors) = Normalize(commands[i].Name, commands[i].Email);
+            foreach (var (field, messages) in itemErrors)
+            {
+                errors[$"users[{i}].{field}"] = messages;
+            }
+
+            if (!itemErrors.ContainsKey("email") && !seenEmails.Add(email))
+            {
+                errors[$"users[{i}].email"] = ["Email is used more than once in the batch."];
+            }
+
+            newUsers.Add(new User { Email = email, Name = name, Role = commands[i].Role ?? UserRole.User, CreatedAt = now });
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Invalid(errors).As<IReadOnlyList<User>>();
+        }
+
+        var taken = await users.FindExistingEmailsAsync(seenEmails, cancellationToken);
+        if (taken.Count > 0)
+        {
+            return Result.Conflict($"Emails already used: {string.Join(", ", taken)}.").As<IReadOnlyList<User>>();
+        }
+
+        var result = await users.AddRangeAsync(newUsers, cancellationToken);
+        if (result.IsSuccess)
+        {
+            LogUsersCreatedInBatch(logger, newUsers.Count, callerId);
         }
 
         return result;
@@ -148,6 +206,9 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
 
     [LoggerMessage(Level = LogLevel.Information, Message = "User {UserId} created with role {Role} by {CallerId}")]
     private static partial void LogUserCreated(ILogger logger, int userId, UserRole role, string? callerId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Count} users created in a batch by {CallerId}")]
+    private static partial void LogUsersCreatedInBatch(ILogger logger, int count, string? callerId);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "User {UserId} updated by {CallerId}")]
     private static partial void LogUserUpdated(ILogger logger, int userId, string? callerId);

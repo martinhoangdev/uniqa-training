@@ -36,3 +36,13 @@ public sealed class UpdateUserRequest
 
     public UpdateUserCommand ToCommand(int id, string? callerId) => new(id, Email, Name, callerId);
 }
+
+/// <summary>Body of POST /v1/users/batch. Count limits and duplicates are business rules in <see cref="UserService"/>.</summary>
+public sealed class CreateUsersBatchRequest
+{
+    [Required]
+    public IReadOnlyList<CreateUserRequest>? Users { get; init; }
+
+    public IReadOnlyList<CreateUserCommand> ToCommands(string? callerId) =>
+        (Users ?? []).Select(u => u.ToCommand(callerId)).ToList();
+}

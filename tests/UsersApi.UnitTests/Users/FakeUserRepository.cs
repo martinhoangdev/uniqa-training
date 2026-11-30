@@ -35,6 +35,20 @@ internal sealed class FakeUserRepository : IUserRepository
         return Task.FromResult(Result.Success(user));
     }
 
+    public Task<IReadOnlyList<string>> FindExistingEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<string>>(_users.Where(u => emails.Contains(u.Email)).Select(u => u.Email).ToList());
+
+    public Task<Result<IReadOnlyList<User>>> AddRangeAsync(IReadOnlyList<User> users, CancellationToken cancellationToken)
+    {
+        foreach (var user in users)
+        {
+            user.Id = _nextId++;
+            _users.Add(user);
+        }
+
+        return Task.FromResult(Result.Success(users));
+    }
+
     public Task<Result<User>> UpdateAsync(int id, string name, string email, CancellationToken cancellationToken)
     {
         var user = _users.FirstOrDefault(u => u.Id == id);
