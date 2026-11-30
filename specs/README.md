@@ -12,7 +12,7 @@ Spec je zdroj pravdy pre plán, testy aj popis PR. Keď sa počas práce zmení 
 ## Postup v Copilote
 
 1. `/spec <nazov> <text zadania>`: agent pripraví návrh spec a vypíše otvorené otázky.
-2. Odpovede na otázky a úpravy spec dopíš sám. Kritériá označené `(návrh)` potvrď alebo zmaž.
+2. Otvorené otázky polož zadávateľovi. Odpovede a úpravy spec dopíš sám. Kritérium označené `(návrh)` po potvrdení zadávateľom označ `(PO)`, inak ho zmaž.
 3. `/plan-zo-spec specs/<nazov>.md`: agent pripraví plán. Prečítaj ho a oprav.
 4. `/krok specs/<nazov>-plan.md`: agent napíše padajúci test a zastaví sa. Commitni test.
 5. Povedz "pokračuj": agent doplní kód, spustí testy, odškrtne krok a zastaví sa. Commitni.
@@ -43,3 +43,5 @@ Spec je zdroj pravdy pre plán, testy aj popis PR. Keď sa počas práce zmení 
 ```
 
 Kritériá číslujeme K1, K2... Plán a testy sa na ne odvolávajú.
+
+Za kritériom je v zátvorke jeho zdroj: `(zadanie)`, `(kód: <súbor>)`, `(PO)` pre odpoveď zadávateľa, `(návrh)` pre odhad, ktorý ešte nikto nepotvrdil. V schválenej spec žiadny `(návrh)` neostáva.
