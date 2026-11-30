@@ -29,6 +29,8 @@ builder.Services
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddInfrastructure(connectionString, builder.Configuration.GetValue<bool>("Seed:Enabled"));
+builder.Services.AddSingleton(new EmailDomainPolicy(
+    builder.Configuration.GetSection(EmailDomainPolicy.ConfigurationKey).Get<string[]>()));
 builder.Services.AddScoped<UserService>();
 
 builder.Services

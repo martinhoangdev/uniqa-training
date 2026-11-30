@@ -1,6 +1,6 @@
 # Plán: Blokované emailové domény
 
-Spec: `specs/blokovane-domeny.md`
+Spec: `specs/001-blokovane-domeny.md`
 
 - [x] 1. Vytvorenie s emailom z blokovanej domény vráti chybu pri poli `email`.
   - Kritériá: K1, K3

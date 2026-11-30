@@ -5,8 +5,18 @@ using UsersApi.Core.Common;
 namespace UsersApi.Core.Users;
 
 /// <summary>Business rules for users. Controllers call this, never the repository.</summary>
-public partial class UserService(IUserRepository users, TimeProvider timeProvider, ILogger<UserService> logger)
+/// <remarks>
+/// The domain policy is optional so that existing callers and tests keep working.
+/// Without it no domain is blocked.
+/// </remarks>
+public partial class UserService(
+    IUserRepository users,
+    TimeProvider timeProvider,
+    ILogger<UserService> logger,
+    EmailDomainPolicy? domainPolicy = null)
 {
+    private readonly EmailDomainPolicy _domainPolicy = domainPolicy ?? EmailDomainPolicy.None;
+
     public const int DefaultPageSize = 20;
     public const int MaxPageSize = 100;
     public const int NameMaxLength = 100;
@@ -49,6 +59,11 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
             return Result.Invalid(errors).As<User>();
         }
 
+        if (_domainPolicy.IsBlocked(email))
+        {
+            return BlockedDomain().As<User>();
+        }
+
         if (await users.EmailExistsAsync(email, excludeId: null, cancellationToken))
         {
             return EmailTaken(email).As<User>();
@@ -82,9 +97,16 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
             return Result.Invalid(errors).As<User>();
         }
 
-        if (await users.GetByIdAsync(command.Id, cancellationToken) is null)
+        var existing = await users.GetByIdAsync(command.Id, cancellationToken);
+        if (existing is null)
         {
             return NotFound(command.Id).As<User>();
+        }
+
+        // Users who already have a blocked domain keep it; only a new email is checked.
+        if (email != existing.Email && _domainPolicy.IsBlocked(email))
+        {
+            return BlockedDomain().As<User>();
         }
 
         if (await users.EmailExistsAsync(email, command.Id, cancellationToken))
@@ -143,6 +165,8 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
         MailAddress.TryCreate(email, out var address) && address.Address == email;
 
     private static Result NotFound(int id) => Result.NotFound($"User {id} was not found.");
+
+    private static Result BlockedDomain() => Result.Invalid("email", "Email domain is not allowed.");
 
     private static Result EmailTaken(string email) => Result.Conflict($"Email {email} is already used.");
 
