@@ -2,7 +2,7 @@
 name: plan-zo-spec
 description: Zo schválenej špecifikácie pripraví plán po vertikálnych rezoch do specs/<NNN>-<nazov>-plan.md. Kód nemení.
 argument-hint: cesta k spec, napríklad specs/001-dostupnost-emailu.md
-agent: agent
+disable-model-invocation: true
 ---
 
 Pripravuješ plán implementácie. Kód nemeníš.

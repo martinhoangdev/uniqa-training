@@ -17,6 +17,8 @@ Pridelené číslo sa nemení, ani keď sa spec neskôr upraví. Ak dve vetvy pr
 
 ## Postup v Copilote
 
+Príkazy `/spec`, `/plan-zo-spec` a `/krok` sú skills v `.github/skills/<názov>/SKILL.md`. Majú `disable-model-invocation: true`, takže ich spúšťa len človek cez `/` v chate, agent si ich sám nenačíta. Text za príkazom dostane skill ako vstup.
+
 1. `/spec <nazov> <text zadania>`: agent pridelí číslo, pripraví návrh spec a vypíše otvorené otázky.
 2. Otvorené otázky polož zadávateľovi. Odpovede a úpravy spec dopíš sám. Kritérium označené `(návrh)` po potvrdení zadávateľom označ `(PO)`, inak ho zmaž.
 3. `/plan-zo-spec specs/<NNN>-<nazov>.md`: agent pripraví plán. Prečítaj ho a oprav.

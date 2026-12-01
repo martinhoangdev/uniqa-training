@@ -2,7 +2,7 @@
 name: krok
 description: Implementuje jeden ďalší krok plánu. Najprv padajúci test, potom kód. Po kroku sa zastaví.
 argument-hint: cesta k plánu, napríklad specs/001-dostupnost-emailu-plan.md
-agent: agent
+disable-model-invocation: true
 ---
 
 Implementuješ presne jeden krok plánu.

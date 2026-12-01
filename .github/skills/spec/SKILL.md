@@ -2,7 +2,7 @@
 name: spec
 description: Zo zadania pripraví návrh špecifikácie v specs/ podľa štyroch pilierov a vypíše otvorené otázky. Nič neimplementuje.
 argument-hint: krátky-nazov a text zadania
-agent: agent
+disable-model-invocation: true
 ---
 
 Pomáhaš napísať špecifikáciu. Neimplementuješ, nepíšeš testy ani produkčný kód.
