@@ -17,14 +17,15 @@ Pridelené číslo sa nemení, ani keď sa spec neskôr upraví. Ak dve vetvy pr
 
 ## Postup v Copilote
 
-Príkazy `/spec`, `/plan-zo-spec` a `/krok` sú skills v `.github/skills/<názov>/SKILL.md`. Majú `disable-model-invocation: true`, takže ich spúšťa len človek cez `/` v chate, agent si ich sám nenačíta. Text za príkazom dostane skill ako vstup.
+Príkazy `/spec`, `/plan-zo-spec`, `/testy-zo-spec` a `/krok` sú skills v `.github/skills/<názov>/SKILL.md`. Majú `disable-model-invocation: true`, takže ich spúšťa len človek cez `/` v chate, agent si ich sám nenačíta. Text za príkazom dostane skill ako vstup.
 
 1. `/spec <nazov> <text zadania>`: agent pridelí číslo, pripraví návrh spec a vypíše otvorené otázky.
 2. Otvorené otázky polož zadávateľovi. Odpovede a úpravy spec dopíš sám. Kritérium označené `(návrh)` po potvrdení zadávateľom označ `(PO)`, inak ho zmaž.
 3. `/plan-zo-spec specs/<NNN>-<nazov>.md`: agent pripraví plán. Prečítaj ho a oprav.
-4. `/krok specs/<NNN>-<nazov>-plan.md`: agent napíše padajúci test a zastaví sa. Commitni test.
-5. Povedz "pokračuj": agent doplní kód, spustí testy, odškrtne krok a zastaví sa. Commitni.
-6. Kroky 4 a 5 opakuj, kým nie je plán odškrtnutý. Pri dlhej konverzácii začni nový chat, stav je v pláne.
+4. `/testy-zo-spec specs/<NNN>-<nazov>.md`: agent napíše červené testy pre všetky kritériá, produkčný kód nepíše. Over, že padajú zo správneho dôvodu, a commitni ich.
+5. `/krok specs/<NNN>-<nazov>-plan.md`: agent spustí test kroku, a ak ešte neexistuje, napíše ho. Zastaví sa. Commitni test.
+6. Povedz "pokračuj": agent doplní kód, spustí testy, odškrtne krok a zastaví sa. Commitni.
+7. Kroky 5 a 6 opakuj, kým nie je plán odškrtnutý. Pri dlhej konverzácii začni nový chat, stav je v pláne.
 
 ## Šablóna spec
 
