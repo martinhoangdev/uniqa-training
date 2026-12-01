@@ -4,17 +4,23 @@ Každá úloha má v tomto priečinku dva súbory:
 
 | Súbor | Obsah | Kto ho píše |
 |---|---|---|
-| `specs/<nazov>.md` | Špecifikácia: zámer, akceptačné kritériá, obmedzenia, mimo rozsahu | Človek. Agent smie pripraviť návrh cez `/spec`. |
-| `specs/<nazov>-plan.md` | Plán po vertikálnych rezoch, vzniká až zo schválenej spec | Agent cez `/plan-zo-spec`, človek ho skontroluje a opraví |
+| `specs/<NNN>-<nazov>.md` | Špecifikácia: zámer, akceptačné kritériá, obmedzenia, mimo rozsahu | Človek. Agent smie pripraviť návrh cez `/spec`. |
+| `specs/<NNN>-<nazov>-plan.md` | Plán po vertikálnych rezoch, vzniká až zo schválenej spec | Agent cez `/plan-zo-spec`, človek ho skontroluje a opraví |
 
 Spec je zdroj pravdy pre plán, testy aj popis PR. Keď sa počas práce zmení zadanie, najprv uprav spec, potom kód.
 
+## Číslovanie
+
+`NNN` je trojciferné poradové číslo: `001`, `002`... Nová spec dostane najvyššie číslo v `specs/` plus jedna. Plán má rovnaké číslo ako jeho spec. Výpis priečinka tak ukazuje, v akom poradí úlohy pribúdali.
+
+Pridelené číslo sa nemení, ani keď sa spec neskôr upraví. Ak dve vetvy pridelia rovnaké číslo, pred merge prečísluj tú, ktorá sa merguje neskôr.
+
 ## Postup v Copilote
 
-1. `/spec <nazov> <text zadania>`: agent pripraví návrh spec a vypíše otvorené otázky.
+1. `/spec <nazov> <text zadania>`: agent pridelí číslo, pripraví návrh spec a vypíše otvorené otázky.
 2. Otvorené otázky polož zadávateľovi. Odpovede a úpravy spec dopíš sám. Kritérium označené `(návrh)` po potvrdení zadávateľom označ `(PO)`, inak ho zmaž.
-3. `/plan-zo-spec specs/<nazov>.md`: agent pripraví plán. Prečítaj ho a oprav.
-4. `/krok specs/<nazov>-plan.md`: agent napíše padajúci test a zastaví sa. Commitni test.
+3. `/plan-zo-spec specs/<NNN>-<nazov>.md`: agent pripraví plán. Prečítaj ho a oprav.
+4. `/krok specs/<NNN>-<nazov>-plan.md`: agent napíše padajúci test a zastaví sa. Commitni test.
 5. Povedz "pokračuj": agent doplní kód, spustí testy, odškrtne krok a zastaví sa. Commitni.
 6. Kroky 4 a 5 opakuj, kým nie je plán odškrtnutý. Pri dlhej konverzácii začni nový chat, stav je v pláne.
 
