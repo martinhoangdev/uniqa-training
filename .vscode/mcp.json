@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "service-health": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["${workspaceFolder}/tools/ServiceHealthMcp/bin/Release/net9.0/ServiceHealthMcp.dll"],
+      "env": {
+        "HEALTH_BASE_URL": "http://localhost:8080"
+      }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 # ServiceHealthMcp: starter MCP servera (Deň 3)
 
-MCP server s jedným read-only toolom `get_service_health`. Je to šablóna, nie hotové riešenie: volá `/health/{service}`, ktorý `UsersApi` nemá. Úlohou je upraviť ho na vlastný endpoint (zadanie v `workshopy.md`, workshop 3).
+MCP server s jedným read-only toolom `get_service_health` nad `GET /health` lokálne spusteného `UsersApi`. Referenčné riešenie záložného variantu workshopu 3 (`workshopy.md`). Šablóna, z ktorej vzniklo, je na vetve `den3-start`.
+
+Pred použitím spusti API: `dotnet run --project src/UsersApi.Api`.
 
 Projekt nie je v `UsersApi.sln`, `dotnet build` a `dotnet test` v koreni ho nebuildia.
 

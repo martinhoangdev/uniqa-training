@@ -24,24 +24,32 @@ await builder.Build().RunAsync();
 internal static class HealthTools
 {
     [McpServerTool(Name = "get_service_health")]
-    [Description("Vráti aktuálny stav zdravia jednej internej služby (up/down, verzia, " +
-                 "čas posledného nasadenia). Použi, keď sa používateľ pýta, či služba beží " +
-                 "alebo aká verzia je nasadená. Len čítanie, nič nemení.")]
-    public static async Task<string> GetServiceHealth(
-        HttpClient http,
-        [Description("Názov služby, napr. 'payments' alebo 'auth'")] string service,
-        CancellationToken cancellationToken)
+    [Description("Vráti aktuálny stav lokálne spusteného UsersApi: celkový stav (Healthy, Degraded, " +
+                 "Unhealthy) a stav jednotlivých kontrol, napríklad databázy. Použi, keď sa používateľ " +
+                 "pýta, či API beží alebo či je dostupná jeho databáza. Nepoužívaj na údaje o " +
+                 "používateľoch. Verziu ani čas nasadenia nevracia. Len čítanie, nič nemení.")]
+    public static async Task<string> GetServiceHealth(HttpClient http, CancellationToken cancellationToken)
     {
-        using var response = await http.GetAsync(
-            $"/health/{Uri.EscapeDataString(service)}", cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        try
         {
-            return $"Služba '{service}' nenájdená (HTTP {(int)response.StatusCode}).";
-        }
+            // /health vracia 503, keď je služba nezdravá, telo s detailmi je aj vtedy.
+            using var response = await http.GetAsync(new Uri("/health", UriKind.Relative), cancellationToken);
+            var report = await response.Content.ReadFromJsonAsync<HealthReport>(cancellationToken);
+            if (report is null)
+            {
+                return $"UsersApi vrátilo HTTP {(int)response.StatusCode} bez tela.";
+            }
 
-        var data = await response.Content.ReadFromJsonAsync<HealthInfo>(cancellationToken);
-        return $"Služba {service}: {data?.Status}, verzia {data?.Version}, nasadená {data?.DeployedAt}";
+            var checks = string.Join(", ", report.Entries.Select(e => $"{e.Key}: {e.Value.Status}"));
+            return $"UsersApi: {report.Status} (HTTP {(int)response.StatusCode}). Kontroly: {checks}.";
+        }
+        catch (HttpRequestException ex)
+        {
+            return $"UsersApi na {http.BaseAddress} nie je dostupné: {ex.Message}";
+        }
     }
 }
 
-internal sealed record HealthInfo(string Status, string Version, string DeployedAt);
+internal sealed record HealthReport(string Status, Dictionary<string, HealthEntry> Entries);
+
+internal sealed record HealthEntry(string Status, string? Description);
