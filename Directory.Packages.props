@@ -10,6 +10,9 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.23" />
     <!-- Newest Scalar release that still targets net9.0 (research R4) -->
     <PackageVersion Include="Scalar.AspNetCore" Version="2.21.0" />
+    <!-- MCP server in tools/ (Day 3), not part of UsersApi.sln -->
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.23" />
+    <PackageVersion Include="ModelContextProtocol" Version="2.4.0" />
     <!-- Tests -->
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.23" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
