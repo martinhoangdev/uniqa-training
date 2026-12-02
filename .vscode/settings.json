@@ -1,0 +1,12 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "dotnet build": true,
+    "dotnet test": true,
+    "dotnet format": true,
+    "git status": true,
+    "git diff": true,
+    "dotnet add package": false,
+    "dotnet ef database update": false,
+    "git push": false
+  }
+}

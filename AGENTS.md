@@ -23,3 +23,17 @@
 ## Čo nerobiť
 - Pri nejednoznačnom zadaní nehádaj: napíš svoj výklad a opýtaj sa pred implementáciou.
 - Neumlčuj varovania cez #pragma ani [SuppressMessage].
+
+## Príkazy
+- Build: dotnet build
+- Testy: dotnet test (bez Dockera, integračné nad SQLite)
+- Jeden test: dotnet test --filter Duplicate_email_returns_409
+- Formát: dotnet format --verify-no-changes
+- Migrácia: dotnet ef migrations add <Nazov> --project src/UsersApi.Infrastructure --startup-project src/UsersApi.Api
+
+## Nikdy
+- Nečítaj ani nevypisuj appsettings.Development.json, .env ani user-secrets.
+- Nepridávaj NuGet balíčky bez súhlasu.
+- Neupravuj migrácie, čo už sú na main. Zmena modelu = nová migrácia.
+- Nemaž ani neoslabuj existujúce testy, aby prešli.
+- Nepushuj. Push a PR robí človek.
