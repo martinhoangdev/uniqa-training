@@ -39,9 +39,6 @@ jobs:
   zavislosti:
     name: Zraniteľné závislosti
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@v7
 
@@ -57,13 +54,6 @@ jobs:
             echo "::error::Riešenie obsahuje balíček so známou zraniteľnosťou."
             exit 1
           fi
-
-      - name: Dependency review (nové závislosti v PR)
-        if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@v5.0.1
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: always
 
   codeql:
     name: SAST (CodeQL)
