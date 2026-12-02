@@ -1,0 +1,98 @@
+# Spodok pyramídy kontroly z Dňa 3: všetko, čo vie stroj, beží pri každom PR.
+# Build, lint, testy, SAST, zraniteľné závislosti a secrets. Človek rieši zámer a riziko.
+name: PR kontroly
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-kontroly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-lint-test:
+    name: Build, lint a testy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore UsersApi.sln
+
+      - name: Lint (dotnet format)
+        run: dotnet format UsersApi.sln --verify-no-changes --no-restore
+
+      - name: Build (varovania sú chyby)
+        run: dotnet build UsersApi.sln -c Release --no-restore
+
+      - name: Testy
+        run: dotnet test UsersApi.sln -c Release --no-build
+
+  zavislosti:
+    name: Zraniteľné závislosti
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: NuGet audit (aj tranzitívne balíčky)
+        run: |
+          dotnet restore UsersApi.sln
+          dotnet list UsersApi.sln package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Riešenie obsahuje balíček so známou zraniteľnosťou."
+            exit 1
+          fi
+
+      - name: Dependency review (nové závislosti v PR)
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: always
+
+  codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+          build-mode: none
+          queries: security-and-quality
+
+      - uses: github/codeql-action/analyze@v4
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
