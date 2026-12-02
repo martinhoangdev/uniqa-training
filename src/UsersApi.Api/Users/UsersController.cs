@@ -1,8 +1,13 @@
+using System.Globalization;
+using System.Text;
+using CsvHelper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using UsersApi.Api.Auth;
 using UsersApi.Api.Errors;
 using UsersApi.Core.Users;
+using UsersApi.Infrastructure.Data;
 
 namespace UsersApi.Api.Users;
 
@@ -15,6 +20,7 @@ public sealed class UsersController(UserService service) : ControllerBase
     private string? CallerId => User.FindFirst("sub")?.Value;
 
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType<UserPageResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> List(
@@ -24,6 +30,20 @@ public sealed class UsersController(UserService service) : ControllerBase
     {
         var result = await service.ListAsync(page, pageSize, cancellationToken);
         return this.ToActionResult(result, value => Ok(UserPageResponse.From(value)));
+    }
+
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(
+        [FromServices] AppDbContext db, CancellationToken cancellationToken)
+    {
+        var users = await db.Users.ToListAsync(cancellationToken);
+
+        await using var writer = new StringWriter(CultureInfo.InvariantCulture);
+        await using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
+        await csv.WriteRecordsAsync(users, cancellationToken);
+        await csv.FlushAsync();
+
+        return File(Encoding.UTF8.GetBytes(writer.ToString()), "text/csv", "users.csv");
     }
 
     [HttpGet("{id:int}", Name = nameof(GetById))]

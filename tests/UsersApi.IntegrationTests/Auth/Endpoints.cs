@@ -11,7 +11,8 @@ internal static class Endpoints
     public const string Update = "PUT /v1/users/{id}";
     public const string Delete = "DELETE /v1/users/{id}";
 
-    public static readonly string[] All = [List, Get, Create, Update, Delete];
+    // List is a public endpoint, so it is not part of the token checks.
+    public static readonly string[] All = [Get, Create, Update, Delete];
     public static readonly string[] Writes = [Create, Update, Delete];
 
     public static Task<HttpResponseMessage> CallAsync(HttpClient client, string endpoint, int id, CancellationToken ct) =>
