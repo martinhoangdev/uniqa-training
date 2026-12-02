@@ -10,7 +10,7 @@ Projekt nie je v `UsersApi.sln`, `dotnet build` a `dotnet test` v koreni ho nebu
 dotnet build tools/ServiceHealthMcp -c Release
 ```
 
-Klient spúšťa hotovú DLL `tools/ServiceHealthMcp/bin/Release/net9.0/ServiceHealthMcp.dll`. Po zmene kódu treba znova zbuildiť a server v klientovi reštartovať.
+Klient spúšťa hotovú DLL `tools/ServiceHealthMcp/bin/Release/net9.0/ServiceHealthMcp.dll`. Po zmene kódu server v klientovi zastav, zbuildi a znova spusti. Na Windows bežiaci server drží DLL zamknutú a build bez zastavenia zlyhá.
 
 ## Konfigurácia
 
