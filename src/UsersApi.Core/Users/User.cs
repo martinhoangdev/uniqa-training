@@ -12,6 +12,9 @@ public class User
 
     public UserRole Role { get; set; } = UserRole.User;
 
+    /// <summary>Optional. Existing users have none.</summary>
+    public string? PhoneNumber { get; set; }
+
     /// <summary>Set once on creation.</summary>
     public DateTimeOffset CreatedAt { get; set; }
 }
