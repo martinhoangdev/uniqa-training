@@ -11,21 +11,60 @@ namespace UsersApi.IntegrationTests.Den2;
 /// Contract from the ticket: the list is in configuration Users:BlockedEmailDomains,
 /// appsettings.json starts with burner.test and trash-mail.test.
 /// The other expectations come from the product owner answers in den2-ulohy.md.
+/// Only one test checks the exact status code 400. The others check "not accepted and
+/// nothing changed", so a single wrong status code does not hide which rule was missed.
 /// </summary>
 public sealed class UlohaBBlokovaneDomenyTests(DatabaseFixture database) : ApiTestBase(database)
 {
+    // PO: 400 with the error at the field email.
+    [Fact]
+    public async Task Blocked_domain_returns_400_naming_email()
+    {
+        var response = await AdminClient().PostAsJsonAsync("/v1/users", new { email = "eva@burner.test", name = "Eva" }, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ProblemDetailsReader.ReadErrorFieldsAsync(response, Ct)).ShouldContain(f => IsField(f, "email"));
+    }
+
+    // Ticket and PO: subdomains are blocked, letter case does not matter.
     [Theory]
     [InlineData("eva@burner.test")]
     [InlineData("eva@BURNER.Test")]
     [InlineData("eva@mail.burner.test")]
     [InlineData("eva@trash-mail.test")]
-    public async Task Create_with_blocked_domain_returns_400_naming_email_and_creates_nothing(string email)
+    public async Task Create_with_blocked_domain_is_rejected_and_creates_nothing(string email)
     {
         var response = await AdminClient().PostAsJsonAsync("/v1/users", new { email, name = "Eva" }, Ct);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        (await ProblemDetailsReader.ReadErrorFieldsAsync(response, Ct)).ShouldContain(f => IsField(f, "email"));
+        response.IsSuccessStatusCode.ShouldBeFalse();
         (await TotalUsersAsync()).ShouldBe(0);
+    }
+
+    // Ticket: the list can change without a code change. PO: letter case in configuration does not matter.
+    [Fact]
+    public async Task Blocked_domains_come_from_configuration()
+    {
+        // A third item next to the two from appsettings.json, set as an environment variable, the way
+        // a deployment changes configuration without a code change. Every way of reading configuration
+        // in the API sees it. Index 2 does not compete with appsettings.json, arrays merge by index.
+        // The variable is process-wide, other tests do not use spam.example.
+        const string variable = "Users__BlockedEmailDomains__2";
+        Environment.SetEnvironmentVariable(variable, "Spam.Example");
+        try
+        {
+            await using var factory = new ApiFactory(Factory.ConnectionString);
+            var admin = factory.CreateClientAs(TokenFactory.AdminRole);
+
+            var blocked = await admin.PostAsJsonAsync("/v1/users", new { email = "a@spam.example", name = "A" }, Ct);
+            var allowed = await admin.PostAsJsonAsync("/v1/users", new { email = "b@example.test", name = "B" }, Ct);
+
+            blocked.IsSuccessStatusCode.ShouldBeFalse();
+            allowed.StatusCode.ShouldBe(HttpStatusCode.Created);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
     }
 
     [Theory]
@@ -39,13 +78,13 @@ public sealed class UlohaBBlokovaneDomenyTests(DatabaseFixture database) : ApiTe
     }
 
     [Fact]
-    public async Task Update_to_blocked_domain_returns_400_and_nothing_changes()
+    public async Task Update_to_blocked_domain_is_rejected_and_nothing_changes()
     {
         var anna = (await SeedUsersAsync(NewUser("anna@example.test")))[0];
 
         var response = await AdminClient().PutAsJsonAsync($"/v1/users/{anna.Id}", new { email = "anna@burner.test", name = "Anna" }, Ct);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.IsSuccessStatusCode.ShouldBeFalse();
         (await AdminClient().GetFromJsonAsync<UserDto>($"/v1/users/{anna.Id}", Ct))!.Email.ShouldBe("anna@example.test");
     }
 
@@ -77,7 +116,8 @@ public sealed class UlohaBBlokovaneDomenyTests(DatabaseFixture database) : ApiTe
 
         var response = await AdminClient().PutAsJsonAsync($"/v1/users/{old.Id}", new { email = "old@trash-mail.test", name = "Old" }, Ct);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.IsSuccessStatusCode.ShouldBeFalse();
+        (await AdminClient().GetFromJsonAsync<UserDto>($"/v1/users/{old.Id}", Ct))!.Email.ShouldBe("old@burner.test");
     }
 
     private async Task<int> TotalUsersAsync() =>

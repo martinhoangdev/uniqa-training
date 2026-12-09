@@ -84,6 +84,22 @@ public sealed class UlohaCHromadneVytvorenieTests(DatabaseFixture database) : Ap
         (await TotalUsersAsync()).ShouldBe(1);
     }
 
+    // PO: 409 lists the taken emails. Only the content is checked, not the shape of the body.
+    [Fact]
+    public async Task Conflict_lists_the_taken_emails()
+    {
+        await SeedUsersAsync(new User { Email = "anna@example.test", Name = "Anna", CreatedAt = DateTimeOffset.UnixEpoch });
+
+        var response = await PostBatchAsync(
+            new { email = "zuzana@example.test", name = "Zuzana" },
+            new { email = "ANNA@example.test", name = "Anna Again" });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        var body = (await response.Content.ReadAsStringAsync(Ct)).ToLowerInvariant();
+        body.ShouldContain("anna@example.test");
+        body.ShouldNotContain("zuzana@example.test");
+    }
+
     [Fact]
     public async Task Empty_batch_returns_400_naming_users()
     {
