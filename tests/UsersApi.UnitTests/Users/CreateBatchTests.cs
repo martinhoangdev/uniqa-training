@@ -60,6 +60,29 @@ public sealed class CreateBatchTests
     }
 
     [Fact]
+    public async Task Format_error_and_duplicate_are_reported_together()
+    {
+        // K3, K4
+        var result = await _service.CreateBatchAsync(
+            [Command("not-an-email", "Bad"), Command("anna@example.test", "Anna"), Command("ANNA@example.test", "Anna Two")], null, Ct);
+
+        result.Status.ShouldBe(ResultStatus.Invalid);
+        result.Errors.Keys.ShouldBe(["users[0].email", "users[2].email"], ignoreOrder: true);
+        _repository.Users.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Null_item_is_reported_by_index()
+    {
+        // K2
+        var result = await _service.CreateBatchAsync([null], null, Ct);
+
+        result.Status.ShouldBe(ResultStatus.Invalid);
+        result.Errors.Keys.ShouldBe(["users[0]"]);
+        _repository.Users.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Email_existing_in_database_is_a_conflict_and_nothing_is_created()
     {
         // K5

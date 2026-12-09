@@ -78,7 +78,7 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
     /// keyed by its index: users[2].email.
     /// </summary>
     public async Task<Result<IReadOnlyList<User>>> CreateBatchAsync(
-        IReadOnlyList<CreateUserCommand> commands,
+        IReadOnlyList<CreateUserCommand?> commands,
         string? callerId,
         CancellationToken cancellationToken)
     {
@@ -96,7 +96,14 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
 
         for (var i = 0; i < commands.Count; i++)
         {
-            var (name, email, itemErrors) = Normalize(commands[i].Name, commands[i].Email);
+            var command = commands[i];
+            if (command is null)
+            {
+                errors[$"users[{i}]"] = ["User item is required."];
+                continue;
+            }
+
+            var (name, email, itemErrors) = Normalize(command.Name, command.Email);
             foreach (var (field, messages) in itemErrors)
             {
                 errors[$"users[{i}].{field}"] = messages;
@@ -107,7 +114,7 @@ public partial class UserService(IUserRepository users, TimeProvider timeProvide
                 errors[$"users[{i}].email"] = ["Email is used more than once in the batch."];
             }
 
-            newUsers.Add(new User { Email = email, Name = name, Role = commands[i].Role ?? UserRole.User, CreatedAt = now });
+            newUsers.Add(new User { Email = email, Name = name, Role = command.Role ?? UserRole.User, CreatedAt = now });
         }
 
         if (errors.Count > 0)

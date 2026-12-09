@@ -24,7 +24,7 @@ Spec: `specs/001-hromadne-vytvorenie.md`
   - Hotovo: unit aj integračné testy zelené, celá suita zelená.
 
 ## Rozhodnutia
-- Formát jedného záznamu kontroluje ASP.NET (`[Required]`, `[EmailAddress]` z `CreateUserRequest`), normalizáciu, duplicity a limit 1 až 100 `UserService`. Dôvod: `CreateUserRequest` sa nekopíruje. Dôsledok: chyba formátu a duplicita sa nenahlásia v tej istej odpovedi, najprv príde chyba formátu. K3 platí v rámci jednej vrstvy.
+- Položky dávky používajú `CreateUsersBatchItem` bez DataAnnotations atribútov a validuje ich `UserService`. Chyby formátu, chýbajúce hodnoty aj duplicity v dávke tak prídu v jednej odpovedi 400 (K3).
 - `FakeUserRepository` dostal dve nové metódy. Je to testovacia infraštruktúra, nie test, a bez nich by sa testy neskompilovali.
 - Obsadené emaily sa vracajú v `detail` odpovede 409. Volajúci je admin a emaily sám poslal, nejde o únik údajov. Do logu sa nedávajú.
 - Súbežný request, ktorý medzičasom obsadí email, chytí unikátny index v databáze. Odpoveď je 409 bez zoznamu emailov.
