@@ -55,14 +55,14 @@ public sealed class EmailChangeRuleTests
     }
 
     [Fact]
-    public async Task Email_in_other_case_one_hour_after_registration_is_rejected()
+    public async Task Email_in_other_case_one_hour_after_registration_is_not_a_change()
     {
-        // Within 24 hours the email must stay exactly as registered.
+        // The stored email is normalized, the same email in other case is not a change (PO, bug report Eva Kralova).
         var eva = Registered(TimeSpan.FromHours(1));
 
         var result = await _service.UpdateAsync(new UpdateUserCommand(eva.Id, "EVA@example.test", "Eva", null), Ct);
 
-        result.Status.ShouldBe(ResultStatus.Invalid);
+        result.IsSuccess.ShouldBeTrue();
         eva.Email.ShouldBe("eva@example.test");
     }
 

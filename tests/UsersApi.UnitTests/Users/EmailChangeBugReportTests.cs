@@ -22,6 +22,7 @@ public sealed class EmailChangeBugReportTests
 
     [Theory]
     [InlineData("Eva.Kralova@Example.test")]
+    [InlineData(" eva.kralova@example.test ")]
     public async Task Name_fix_with_the_same_email_in_other_form_on_registration_day_is_allowed(string sameEmail)
     {
         var eva = _repository.Add("eva.kralova@example.test", "Eva Kralova");
