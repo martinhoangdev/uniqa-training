@@ -4,7 +4,7 @@
 Ľudia si zakladajú účty s jednorazovými emailami, na ktoré sa nedá dovolať ani poslať pozvánku. Nový email z domény na zozname nechceme prijať. Zoznam sa mení častejšie ako kód, preto je v konfigurácii.
 
 ## Akceptačné kritériá
-- K1: `POST /v1/users` s emailom z blokovanej domény vráti 400 s chybou pri poli `email` a nikoho nevytvorí. (zadanie)
+- K1: `POST /v1/users` s emailom z blokovanej domény vráti 400 s chybou pri poli `email` a nikoho nevytvorí. (PO)
 - K2: Blokovaná doména blokuje aj svoje subdomény: pri `burner.test` je zakázaný aj `mail.burner.test`. Doména, ktorá sa len podobá, nie je blokovaná: `notburner.test` aj `burner.test.example.test` sú povolené. (PO)
 - K3: Na veľkosti písmen nezáleží, ani v emaili, ani v konfigurácii. (PO)
 - K4: `PUT /v1/users/{id}` so zmenou emailu na blokovanú doménu vráti 400 a nič sa nezmení. (PO)
